@@ -1,5 +1,21 @@
 # basketball-cv
 
+## Contents
+
+**Check-ins**
+- [Check-in 1 — Problem Framing, Data & EDA](#problem-framingscope)
+- [Check-in 2 — Neural Baseline & Evaluation](#check-in-2-neural-baseline--evaluation)
+- [Check-in 3 — Advanced Extension: Learned Appearance Re-ID](#check-in-3---advanced-extension-learned-appearance-re-id-for-tracking)
+
+**[Final Report](#final-report---multi-player-tracking-for-basketball-video)**
+- [1. Problem and motivation](#1-problem-and-motivation)
+- [2. Data and evaluation](#2-data-and-evaluation)
+- [3. Models](#3-models)
+- [4. Results, comparisons, and failure analysis](#4-results-comparisons-and-failure-analysis)
+- [5. Limitations and future work](#5-limitations-and-future-work)
+- [6. Overall](#6-overall)
+- [7. Reproducing & artifacts](#7-reproducing--artifacts)
+
 ## Problem Framing/Scope
 
 **Task:** This project builds a multi-player tracking system for basketball video, using the basketball subset of the SportsMOT dataset. At its core, the task is to detect every basketball player on a court and maintain a consistent identity (track ID) for each player across frames given raw broadcast-style video frames. It would have to do this through occlusion, fast movement, and camera movement. As an extension, this project adds ball trajectory tracking and uses the combined player \+ ball trajectories to classify short segments into basic action types (pass, dribble, shot attempt). 
