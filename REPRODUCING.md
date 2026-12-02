@@ -44,7 +44,7 @@ evidence.
 ```bash
 python src/mot_to_yolo.py --stride 3                                   # MOT -> YOLO dataset
 python src/train_detector.py --model yolov8n.pt --epochs 60 --name yolov8n_clipsplit
-python src/train_detector.py --model yolov8s.pt --batch 8 --epochs 60 --name yolov8s_clipsplit   # larger (optional)
+python src/train_detector.py --model yolov8s.pt --batch 8 --epochs 60 --name yolov8s_clipsplit   # larger; needed for the best tracker (§C)
 python src/coco_baseline.py --split test                              # naive baseline
 ```
 
@@ -62,21 +62,40 @@ python src/build_reid_dataset.py               # player crops + identities (test
 # fetch the Market-1501 OSNet weights the backbone is initialized from:
 python -c "import gdown; gdown.download(id='1vduhq5DpN2q1g4fYEZfPI17MJeh9qyrA', output='weights/osnet_x1_0_market1501.pth')"
 python src/train_reid.py --epochs 30           # -> weights/reid_basketball.pth
-python src/embed_dets.py --name reid           # per-detection embeddings
-python src/track_clips.py --tracker reid --name reid_motion --motion    # appearance + motion (best)
-python src/eval_tracking.py
+python src/embed_dets.py --name reid           # per-detection embeddings (reads dets/, uses reid_basketball.pth)
+python src/track_clips.py --tracker reid --name reid --embeds reid              # appearance only (HOTA 0.459)
+python src/track_clips.py --tracker reid --name reid_motion --embeds reid --motion   # + motion (HOTA 0.484)
+python src/eval_tracking.py                    # scores every subdir found -> metrics.csv
 python src/analyze_switches.py --trackers iou reid          # same- vs cross-team failure analysis
 python src/analyze_failure_modes.py --tracker reid_motion  # HOTA vs box size / occlusion
-# ablations: off-the-shelf vs fine-tuned Re-ID, and the alpha sweep
+```
+
+**Best tracker (HOTA 0.536 — the headline result):** Re-ID + motion on top of the
+larger YOLOv8s detector with a re-tuned operating threshold (0.6). Requires the
+YOLOv8s detector from §A.
+```bash
+python src/detect_clips.py --weights runs/detect/yolov8s_clipsplit/weights/best.pt --dets-name dets_s
+python src/embed_dets.py --dets-name dets_s --name reid_s        # embeddings on the YOLOv8s detections
+python src/track_clips.py --tracker reid --dets-name dets_s --embeds reid_s --motion --det-thresh 0.6 --name reid_motion_s_t6
+python src/eval_tracking.py                                      # -> reid_motion_s_t6 row (HOTA 0.536)
+```
+
+**Ablations** (controlled changes behind the §4 analysis):
+```bash
+# init: off-the-shelf Market-1501 vs basketball-fine-tuned (HOTA 0.410 vs 0.459)
 python src/embed_dets.py --weights weights/osnet_x1_0_market1501.pth --name reid_market
 python src/track_clips.py --tracker reid --name reid_market --embeds reid_market
+# appearance weight alpha sweep (alpha=1.0 reduces exactly to the IoU baseline)
+python src/track_clips.py --tracker reid --name reid_a5 --embeds reid --alpha 0.5
+python src/eval_tracking.py
 ```
 
 ### D. Ball detector + action classifier (stretch)
 ```bash
 python src/label_segments.py                   # (manual) label action segments
 python src/label_ball.py                        # (manual) label ball boxes
-python src/build_ball_dataset.py
+python src/build_ball_dataset.py                # same-video clip split (within-venue, mAP50 0.889)
+python src/build_ball_dataset.py --val-videos <video_id>   # video-disjoint holdout (cross-venue honesty check, mAP50 0.496)
 python src/train_ball_detector.py --epochs 80   # ball detector (imgsz 1280)
 python src/detect_ball_clips.py                 # ball trajectory per clip
 python src/track_to_trajectories.py --ball --handler

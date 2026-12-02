@@ -189,8 +189,8 @@ tracker, to fix the CI2 finding that *identity association is the bottleneck*
 are cached once, so every tracker runs on **identical detections and the identical
 HOTA/MOTA/IDF1 protocol** as CI2 - only the association logic changes.
 
-Method details in [`checkin3_plan.md`](checkin3_plan.md); CI2 baseline in
-[`tracking.md`](tracking.md).
+Method details in [`checkin3_plan.md`](docs/checkin3_plan.md); CI2 baseline in
+[`tracking.md`](docs/tracking.md).
 
 ---
 
